@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surebet scanner</title>
+<meta name="theme-color" content="#1240e0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0a0d18,#e8ecf8);--mut:light-dark(#4a5170,#9aa3c0);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dcf3,#263056);--blue:#1240e0;--acc:light-dark(#0a8a4a,#3ddc84);--warn:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,summary,.pct,td.n{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--zone);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:20px 16px 22px}
+header div{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:34px;line-height:1.05}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+#credits{font-family:"Space Grotesk";font-size:14px;background:rgba(255,255,255,.15);padding:6px 10px;border-radius:8px}
+</style>
+<header><div>
+  <div style="display:block"><h1>Surebet scanner</h1><p>Beste odds per uitkomst, inzetten uitgerekend.</p></div>
+  <span id="credits">Credits: –</span>
+</div></header>
+
+<main>
+<style>
+.scan{background:var(--zone);border-radius:14px;padding:16px;margin:16px 0;display:grid;gap:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row label{flex:1 1 140px;display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input[type=number],input[type=text],input[type=password]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+#go{background:var(--blue);color:#fff;border:0;font-weight:600;font-size:18px;min-height:54px}
+#go:disabled{opacity:.6}
+#cost{font-size:14px;color:var(--mut);margin:0}
+#status{font-size:14px;margin:0}
+</style>
+<section class="scan">
+  <button id="go">Scan nu</button>
+  <p id="cost"></p>
+  <div class="row">
+    <label>Totale inzet (€)<input id="stake" type="number" min="1" step="1" inputmode="decimal"></label>
+    <label>Afronden op (€)<input id="round" type="number" min="0" step="0.5" inputmode="decimal"></label>
+  </div>
+  <p id="status" role="status"></p>
+</section>
+
+<style>
+.res h2{font-size:22px;margin:24px 0 8px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.near{opacity:.75}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.top b{display:block;font-size:17px}
+.top small{color:var(--mut);font-size:13px}
+.pct{font-family:"Space Grotesk";font-weight:700;font-size:26px;color:var(--acc);white-space:nowrap}
+.near .pct{color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:4px 6px 4px 0}
+td{padding:6px 6px 6px 0;border-top:1px solid var(--line)}
+td.n{font-family:"Space Grotesk";white-space:nowrap}
+.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.warn{color:var(--warn)}
+.empty{color:var(--mut);padding:8px 0}
+</style>
+<section class="res">
+  <div id="out"><p class="empty">Nog geen scan gedaan.</p></div>
+</section>
+
+<style>
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-family:"Space Grotesk";font-weight:600;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.set{display:grid;gap:14px;padding-top:8px}
+.set p{margin:0;font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;min-height:40px;cursor:pointer}
+.chips input{width:18px;height:18px;margin:0}
+.chips label:has(input:checked){background:var(--zone);border-color:var(--blue)}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px}
+.tog input{width:22px;height:22px}
+a{color:var(--blue)}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<details id="setd">
+  <summary>Instellingen</summary>
+  <div class="set">
+    <label class="row" style="display:grid;gap:4px;font-size:14px;color:var(--mut)">API-sleutel van The Odds API
+      <input id="key" type="password" autocomplete="off" placeholder="Plak je sleutel hier">
+    </label>
+    <p>Gratis sleutel (500 credits per maand): <a href="https://the-odds-api.com/#get-access">the-odds-api.com</a>. De sleutel blijft alleen op dit toestel bewaard.</p>
+    <div><b>Regio's</b> <span class="small">(elke regio kost 1 credit per sport)</span>
+      <div class="chips" id="regions"></div></div>
+    <div><b>Sporten</b> <span class="small" id="sportsnote"></span>
+      <div class="chips" id="sports"><p>Vul eerst je sleutel in.</p></div>
+      <button id="loadsports" style="margin-top:8px">Sporten laden (kost geen credits)</button></div>
+    <div><b>Bookmakers</b> <span class="small">Vink uit waar je niet kunt of mag spelen. Herberekent zonder credits.</span>
+      <div class="chips" id="books"><p>Verschijnen na je eerste scan.</p></div></div>
+    <label class="row" style="display:grid;gap:4px;font-size:14px;color:var(--mut)">Minimale winst (%)
+      <input id="minp" type="number" step="0.1" inputmode="decimal"></label>
+    <label class="tog"><input id="near" type="checkbox"> Toon bijna-surebets (tot 2% verlies)</label>
+    <label class="tog"><input id="live" type="checkbox"> Ook wedstrijden die al bezig zijn</label>
+    <button id="demo">Voorbeeld tonen (nepdata, geen credits)</button>
+  </div>
+</details>
+<p class="small">Odds in de API kunnen afwijken van de Belgische site van een bookmaker. Controleer altijd elke odd op de site zelf voor je inzet.</p>
+</main>
+
+<script>
+{
+const API='https://api.the-odds-api.com/v4';
+const REG={eu:'Europa',uk:'VK'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem('sb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sb_'+k,JSON.stringify(v))}catch(e){}}};
+const st={key:ls.get('key',''),regions:ls.get('regions',['eu']),sports:ls.get('sports',[]),blocked:ls.get('blocked',[]),stake:ls.get('stake',100),round:ls.get('round',1),minp:ls.get('minp',0),near:ls.get('near',true),live:ls.get('live',false)};
+let sportsList=ls.get('sportsList',[]),events=ls.get('events',[]),scanAt=ls.get('scanAt',null),books=ls.get('books',{}),demo=false;
+const save=k=>ls.set(k,st[k]);
+
+function eur(x){return (x<0?'−€':'€')+Math.abs(x).toFixed(2).replace('.',',')}
+const nm=n=>n==='Draw'?'Gelijkspel':n;
+function rnd(x,r){return r>0?Math.round(x/r)*r:x}
+
+function findArbs(evs){
+  const blocked=new Set(st.blocked),now=Date.now(),out=[];
+  for(const ev of evs){
+    if(!st.live&&new Date(ev.commence_time).getTime()<=now)continue;
+    const groups={};
+    for(const bk of ev.bookmakers||[]){
+      if(blocked.has(bk.key))continue;
+      const m=(bk.markets||[]).find(m=>m.key==='h2h');
+      if(!m||!m.outcomes||m.outcomes.length<2)continue;
+      const sig=m.outcomes.map(o=>o.name).sort().join('|');
+      const g=groups[sig]||(groups[sig]={});
+      for(const o of m.outcomes){
+        if(!(o.price>1))continue;
+        if(!g[o.name]||o.price>g[o.name].price)g[o.name]={name:o.name,price:o.price,book:bk.title,upd:m.last_update||bk.last_update};
+      }
+    }
+    let best=null;
+    for(const sig in groups){
+      const names=sig.split('|'),g=groups[sig];
+      if(names.some(n=>!g[n]))continue;
+      const legs=names.map(n=>g[n]);
+      if(new Set(legs.map(l=>l.book)).size<2)continue;
+      const sum=legs.reduce((a,l)=>a+1/l.price,0);
+      if(!best||sum<best.sum)best={sum,legs};
+    }
+    if(!best)continue;
+    const pct=(1/best.sum-1)*100;
+    out.push({ev,legs:best.legs,sum:best.sum,pct});
+  }
+  return out.sort((a,b)=>b.pct-a.pct);
+}
+
+function stakes(a){
+  const T=+st.stake||100,r=+st.round||0;
+  const legs=a.legs.map(l=>{const s=rnd(T*(1/l.price)/a.sum,r);return{...l,s,pay:s*l.price}});
+  const tot=legs.reduce((x,l)=>x+l.s,0),minPay=Math.min(...legs.map(l=>l.pay));
+  return{legs,tot,profit:minPay-tot};
+}
+
+function card(a,near){
+  const k=stakes(a),ev=a.ev;
+  const d=new Date(ev.commence_time);
+  const when=d.toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const oldest=Math.min(...a.legs.map(l=>new Date(l.upd).getTime()||Date.now()));
+  const age=Math.round((Date.now()-oldest)/60000);
+  const rows=k.legs.map(l=>`<tr><td>${esc(nm(l.name))}</td><td>${esc(l.book)}</td><td class="n">${l.price.toFixed(2)}</td><td class="n">${eur(l.s)}</td><td class="n">${eur(l.pay)}</td></tr>`).join('');
+  return `<article class="card${near?' near':''}">
+    <div class="top"><div><b>${esc(ev.home_team)} – ${esc(ev.away_team)}</b><small>${esc(ev.sport_title)} · ${esc(when)}</small></div>
+    <span class="pct">${a.pct>=0?'+':''}${a.pct.toFixed(2)}%</span></div>
+    <table><thead><tr><th>Uitkomst</th><th>Bookmaker</th><th>Odds</th><th>Inzet</th><th>Uit</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="foot"><span>Totaal ${eur(k.tot)} · winst <b>${eur(k.profit)}</b>${age>=5?` · <span class="warn">odds ${age} min oud</span>`:` · odds ${age} min oud`}</span>
+    <button data-copy="${esc(JSON.stringify(k.legs.map(l=>[l.name,l.book,l.price,l.s])))}" data-t="${esc(ev.home_team+' – '+ev.away_team)}">Kopieer</button></div>
+  </article>`;
+}
+
+function render(){
+  const out=$('#out');
+  if(!events.length&&!scanAt){out.innerHTML='<p class="empty">Nog geen scan gedaan.</p>';return}
+  const all=findArbs(events);
+  const sure=all.filter(a=>a.pct>=(+st.minp||0)&&a.pct>0);
+  const near=st.near?all.filter(a=>a.pct<=0&&a.pct>-2).slice(0,10):[];
+  const t=scanAt?new Date(scanAt).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):'';
+  let h=`<h2>${sure.length?sure.length+' surebet'+(sure.length>1?'s':''):'Geen surebets'}</h2><p class="small">${demo?'Voorbeeld met nepdata. ':''}${events.length} wedstrijden bekeken${t?' · scan om '+t:''}.</p>`;
+  h+=sure.map(a=>card(a,false)).join('');
+  if(near.length)h+=`<h2>Bijna</h2><p class="small">Geen winst, maar dicht bij. Odds verschuiven vaak.</p>`+near.map(a=>card(a,true)).join('');
+  out.innerHTML=h;
+}
+
+function renderRegions(){
+  $('#regions').innerHTML=Object.entries(REG).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${st.regions.includes(k)?'checked':''}>${v}</label>`).join('');
+}
+function renderSports(){
+  if(!sportsList.length)return;
+  const list=sportsList.filter(s=>!s.has_outrights).sort((a,b)=>(a.group+a.title).localeCompare(b.group+b.title));
+  $('#sports').innerHTML=list.map(s=>`<label><input type="checkbox" value="${esc(s.key)}" ${st.sports.includes(s.key)?'checked':''}>${esc(s.title)}</label>`).join('');
+  $('#sportsnote').textContent=`(${st.sports.length} gekozen)`;
+}
+function renderBooks(){
+  const ks=Object.keys(books).sort((a,b)=>books[a].localeCompare(books[b]));
+  if(!ks.length)return;
+  $('#books').innerHTML=ks.map(k=>`<label><input type="checkbox" value="${esc(k)}" ${st.blocked.includes(k)?'':'checked'}>${esc(books[k])}</label>`).join('');
+}
+function renderCost(){
+  const c=st.sports.length*st.regions.length;
+  $('#cost').textContent=c?`Deze scan kost ${c} credit${c>1?'s':''} (${st.sports.length} sport${st.sports.length>1?'en':''} × ${st.regions.length} regio${st.regions.length>1?"'s":''}).`:'Kies eerst sporten bij Instellingen.';
+}
+function setCredits(r){if(r!=null&&r!==''){$('#credits').textContent='Credits: '+r;ls.set('credits',r)}}
+
+async function api(path){
+  const res=await fetch(API+path+(path.includes('?')?'&':'?')+'apiKey='+encodeURIComponent(st.key));
+  setCredits(res.headers.get('x-requests-remaining'));
+  if(res.status===401)throw new Error('API-sleutel ongeldig.');
+  if(res.status===429)throw new Error('Te veel verzoeken of geen credits meer.');
+  if(!res.ok)throw new Error('Fout '+res.status+' van de API.');
+  return res.json();
+}
+
+async function loadSports(){
+  if(!st.key){$('#status').textContent='Vul eerst je API-sleutel in.';return}
+  $('#sports').innerHTML='<p>Laden…</p>';
+  try{sportsList=await api('/sports');ls.set('sportsList',sportsList);renderSports()}
+  catch(e){$('#sports').innerHTML='<p class="warn">'+esc(e.message)+'</p>'}
+}
+
+async function scan(){
+  if(!st.key){$('#setd').open=true;$('#status').textContent='Vul eerst je API-sleutel in.';return}
+  if(!st.sports.length){$('#setd').open=true;$('#status').textContent='Kies eerst minstens één sport.';return}
+  const go=$('#go');go.disabled=true;demo=false;
+  const all=[],errs=[];let i=0;
+  for(const sp of st.sports){
+    $('#status').textContent=`Scannen… ${++i}/${st.sports.length}`;
+    try{all.push(...await api(`/sports/${encodeURIComponent(sp)}/odds?regions=${st.regions.join(',')}&markets=h2h&oddsFormat=decimal`))}
+    catch(e){errs.push(e.message);if(/sleutel|credits/.test(e.message))break}
+  }
+  events=all;scanAt=Date.now();
+  for(const ev of all)for(const b of ev.bookmakers||[])books[b.key]=b.title;
+  ls.set('events',events);ls.set('scanAt',scanAt);ls.set('books',books);
+  $('#status').textContent=errs.length?[...new Set(errs)].join(' '):'';
+  go.disabled=false;renderBooks();render();
+}
+
+function runDemo(){
+  const t=h=>new Date(Date.now()+h*3600e3).toISOString(),u=new Date().toISOString();
+  const bk=(key,title,o)=>({key,title,last_update:u,markets:[{key:'h2h',last_update:u,outcomes:o}]});
+  events=[
+    {sport_title:'Tennis',commence_time:t(3),home_team:'Speler A',away_team:'Speler B',bookmakers:[
+      bk('demo1','Bookie Een',[{name:'Speler A',price:2.15},{name:'Speler B',price:1.70}]),
+      bk('demo2','Bookie Twee',[{name:'Speler A',price:1.80},{name:'Speler B',price:2.08}])]},
+    {sport_title:'Voetbal',commence_time:t(20),home_team:'Thuisploeg',away_team:'Uitploeg',bookmakers:[
+      bk('demo1','Bookie Een',[{name:'Thuisploeg',price:2.60},{name:'Uitploeg',price:3.00},{name:'Draw',price:3.30}]),
+      bk('demo2','Bookie Twee',[{name:'Thuisploeg',price:2.40},{name:'Uitploeg',price:3.25},{name:'Draw',price:3.20}]),
+      bk('demo3','Bookie Drie',[{name:'Thuisploeg',price:2.35},{name:'Uitploeg',price:3.10},{name:'Draw',price:3.60}])]},
+    {sport_title:'Basketbal',commence_time:t(6),home_team:'Team X',away_team:'Team Y',bookmakers:[
+      bk('demo1','Bookie Een',[{name:'Team X',price:1.95},{name:'Team Y',price:1.95}]),
+      bk('demo3','Bookie Drie',[{name:'Team X',price:1.90},{name:'Team Y',price:2.00}])]}
+  ];
+  scanAt=Date.now();demo=true;render();$('#out').scrollIntoView({behavior:'smooth'});
+}
+
+$('#key').value=st.key;$('#stake').value=st.stake;$('#round').value=st.round;$('#minp').value=st.minp;$('#near').checked=st.near;$('#live').checked=st.live;
+const cr=ls.get('credits',null);if(cr!=null)$('#credits').textContent='Credits: '+cr;
+if(!st.key)$('#setd').open=true;
+renderRegions();renderSports();renderBooks();renderCost();render();
+
+$('#key').addEventListener('change',e=>{st.key=e.target.value.trim();save('key');if(st.key&&!sportsList.length)loadSports()});
+$('#stake').addEventListener('input',e=>{st.stake=+e.target.value||0;save('stake');render()});
+$('#round').addEventListener('input',e=>{st.round=+e.target.value||0;save('round');render()});
+$('#minp').addEventListener('input',e=>{st.minp=+e.target.value||0;save('minp');render()});
+$('#near').addEventListener('change',e=>{st.near=e.target.checked;save('near');render()});
+$('#live').addEventListener('change',e=>{st.live=e.target.checked;save('live');render()});
+$('#regions').addEventListener('change',()=>{st.regions=[...document.querySelectorAll('#regions input:checked')].map(i=>i.value);if(!st.regions.length)st.regions=['eu'],renderRegions();save('regions');renderCost()});
+$('#sports').addEventListener('change',()=>{st.sports=[...document.querySelectorAll('#sports input:checked')].map(i=>i.value);save('sports');$('#sportsnote').textContent=`(${st.sports.length} gekozen)`;renderCost()});
+$('#books').addEventListener('change',()=>{st.blocked=[...document.querySelectorAll('#books input:not(:checked)')].map(i=>i.value);save('blocked');render()});
+$('#loadsports').addEventListener('click',loadSports);
+$('#go').addEventListener('click',scan);
+$('#demo').addEventListener('click',runDemo);
+$('#out').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-copy]');if(!b)return;
+  const legs=JSON.parse(b.dataset.copy);
+  const txt=b.dataset.t+'\n'+legs.map(([n,bk,p,s])=>`${nm(n)} @ ${p.toFixed(2)} bij ${bk}: ${eur(s)}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);b.textContent='Gekopieerd'}catch(err){b.textContent='Kopiëren mislukt'}
+  setTimeout(()=>b.textContent='Kopieer',1500);
+});
+}
+</script>
+</body>
+</html>
